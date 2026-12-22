@@ -1,0 +1,6 @@
+{
+  "name": "just-one-small-change",
+  "private": true,
+  "type": "module",
+  "scripts": { "dev": "node server.mjs" }
+}
