@@ -49,7 +49,7 @@ const how = (p, t, d, key, cls) => `<div class="panel how"><div class="how-pic $
 export const howto = () => `<div class="screen howto rose">
   <h1 class="h">Find out what they really want</h1>
   <div class="hows">${how(pic('hero', 3) + pic('small', 3), 'Ask', 'Hold it. Requests in the ring calm down and drop a word.', 'Hold Space', 'teal')}${how(pic('fx_no', 1.25) + pic('urgent', 3), 'Say no', 'Pushes everyone back. Two of them follow up later.', 'N', 'yellow')}${how(pic('hero_tired', 3) + pic('pile4', 3), 'Don’t touch', 'Touching one means you said yes. More papers, slower you.', '', 'pink')}</div>
-  <div class="row between wrap"><p><kbd>W A S D</kbd> or arrows to walk. ${pic('chai', 2)} Chai removes 2 papers.</p>${btn('Got it', { a: 'back', k: 'go', ic: 'check', key: 'Enter', hint: 'Enter' })}</div>
+  <div class="row between wrap"><p><span class="keys"><kbd>W A S D</kbd> or arrows to walk. </span>${pic('chai', 2)} Chai removes 2 papers.</p>${btn('Got it', { a: 'back', k: 'go', ic: 'check', key: 'Enter', hint: 'Enter' })}</div>
 </div>`;
 
 const words = (hint, got) => hint.split(' ').map((w, i) => (i < got ? `<span class="got">${esc(w)}</span>` : '<span class="miss" aria-label="missing word">?</span>')).join('');

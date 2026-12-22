@@ -231,24 +231,33 @@ input[type=text], textarea { border: 0; font-family: var(--pix); font-size: 27px
 .portrait .top-right { right: 8px; top: 8px; gap: 10px; }
 .portrait .words { top: 82px; gap: 7px; flex-wrap: wrap; justify-content: center; width: 384px; }
 .portrait .words span { font-size: 18px; padding: 5px 7px; }
-.portrait #banner { top: 126px; }
-.portrait .banner { font-size: 19px; } .portrait .banner.big { font-size: 40px; }
-.portrait .papers { left: 12px; bottom: 196px; font-size: 18px; }
+.portrait #banner { top: 184px; }
+.portrait .banner { font-size: 19px; } .portrait .banner.big { font-size: 40px; margin-top: 60px; }
+/* paper meter stands between the walking pad and the buttons */
+.portrait .papers { left: 50%; transform: translateX(-50%); bottom: 28px; flex-direction: column; gap: 8px; padding: 8px; }
+.portrait .papers > span:not(.pips) { display: none; }
+.portrait .pips { flex-direction: column-reverse; gap: 6px; }
+.portrait .pips i { width: 22px; height: 9px; }
+.portrait .clock.wave { flex-direction: row; align-items: center; gap: 10px; } .portrait .clock.wave b { font-size: 32px; }
 .portrait .verbs { right: 18px; bottom: 26px; flex-direction: column; gap: 16px; }
 .portrait .verbs .btn { opacity: .92; width: 140px; height: 72px; font-size: 32px; min-width: 0; }
 .portrait .verbs kbd { display: none; }
 .portrait .verbs .btn.off { font-size: 24px; }
 .portrait .pad { display: flex; position: absolute; left: 18px; bottom: 28px; width: 140px; height: 140px; background: #35183d99; box-shadow: var(--edge); align-items: center; justify-content: center; touch-action: none; }
 .portrait .pad i { width: 66px; height: 66px; background: #fff; box-shadow: var(--edge), inset 0 -8px 0 #d9d2e6; pointer-events: none; }
-.portrait .hint { bottom: 250px; font-size: 20px; white-space: normal; width: 330px; text-align: center; }
+.portrait .hint { top: 128px; bottom: auto; font-size: 20px; white-space: normal; width: 330px; text-align: center; }
 .portrait .shade { background: #2b1533d9; }
 .portrait .btn { font-size: 22px; }
 .portrait kbd { display: none; }
 .portrait .h { font-size: 40px; }
-.portrait .title-main { left: 18px; right: 18px; top: 70px; }
+/* title: logo on the sky, the street in the middle, buttons at the bottom */
+.portrait .title-main { left: 18px; right: 18px; top: 66px; bottom: 18px; gap: 14px; }
 .portrait .logo { font-size: 72px; }
-.portrait .title-main .row { flex-direction: column; align-items: flex-start; }
-.portrait .corner { flex-direction: row; top: auto; bottom: 18px; }
+.portrait .title-main .chip { font-size: 18px; padding: 6px 10px; }
+.portrait .title-main .btn.big { margin-top: auto; align-self: stretch; }
+.portrait .title-main .row { align-self: stretch; gap: 10px; }
+.portrait .title-main .row .btn { flex: 1 1 auto; gap: 8px; padding: 6px 8px; font-size: 19px; white-space: nowrap; }
+.portrait .corner { flex-direction: row; top: 10px; right: 10px; bottom: auto; }
 .portrait .setup, .portrait .narrow, .portrait .settings, .portrait .cards-panel { width: 360px; padding: 18px; }
 .portrait .setup input { width: 310px; }
 .portrait .setup .row.between, .portrait .cards { flex-wrap: wrap; }
@@ -260,8 +269,13 @@ input[type=text], textarea { border: 0; font-family: var(--pix); font-size: 27px
 .portrait .chat-foot { left: 14px; right: 14px; }
 .portrait .howto { padding: 16px; overflow: auto; }
 .portrait .hows { flex-direction: column; gap: 14px; }
-.portrait .how-pic { height: 92px; }
-.portrait .how-text { padding: 8px 12px; } .portrait .how-text p { font-size: 18px; }
+.portrait .how-pic { height: 66px; padding: 4px; }
+.portrait .how-pic .pic { width: auto; height: auto; max-width: 46%; max-height: 58px; }
+.portrait .how-text { padding: 6px 12px 8px; gap: 2px; } .portrait .how-text p { font-size: 17px; } .portrait .how-text b { font-size: 24px; }
+.portrait .howto { padding: 12px 14px; gap: 10px; } .portrait .howto .h { font-size: 30px; } .portrait .hows { gap: 10px; }
+.portrait .howto .row p { font-size: 18px; } .portrait .keys { display: none; }
+.portrait .lift-left, .portrait .lift-right { gap: 10px; } .portrait .lift .h { font-size: 34px; } .portrait .lift .pic { width: 92px; height: auto; }
+.portrait .dare .hears { top: 400px; max-height: 436px; gap: 10px; }
 .portrait .lift { flex-direction: column; background: #c3bcd9; overflow: auto; }
 .portrait .lift-left, .portrait .lift-right { width: 100%; padding: 16px; }
 .portrait .lift-left { background: #3c3f7c; }
@@ -270,7 +284,8 @@ input[type=text], textarea { border: 0; font-family: var(--pix); font-size: 27px
 .portrait .answers { padding: 14px 14px 16px; }
 .portrait .answer { min-height: 62px; font-size: 22px; padding: 10px 12px 16px; }
 .portrait .kitchen .floor-tag { left: 10px; top: 12px; }
-.portrait .reveal .granny { left: 130px; bottom: 40px; }
+.portrait .reveal .granny { left: 130px; bottom: 24px; }
+.portrait .reveal .granny .pic { width: 128px; height: auto; }
 .portrait .reveal-text { left: 18px; right: 18px; width: auto; top: 40px; }
 .portrait .confetti { width: 300px; left: 10px; } .portrait .confetti.r { display: none; }
 .portrait .result { overflow: auto; }

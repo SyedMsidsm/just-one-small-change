@@ -53,15 +53,20 @@ function layout() {
 addEventListener('resize', layout);
 
 function camera() {
-  // upright: fill the height, and keep the walkable floor (down to y 346) above the touch controls
-  const k = portrait ? Math.max(1.5, (stageH - 210) / 346) : 1.5;
-  const tall = portrait ? Math.ceil(stageH / k) : 360;
+  // upright, playing: a header holds the HUD, and the floor (down to y 346) stays above the touch controls
+  // upright, title street: the art sits between the logo and the buttons
+  const play = portrait && world.floor, street = portrait && world.decor?.room === 'title';
+  const k = !portrait ? 1.5 : play ? (stageH - 332) / 346 : street ? Math.min((stageH - 400) / 340, 390 / 470) : Math.max(1.5, (stageH - 210) / 346);
+  const top = play ? 122 : street ? Math.round(250 - 8 * k) : 0;
+  const tall = portrait ? Math.ceil((stageH - top) / k) : 360;
   if (canvas.height !== tall) canvas.height = tall;
   canvas.style.width = `${640 * k}px`; canvas.style.height = `${tall * k}px`;
+  canvas.style.top = tags.style.top = top ? `${top}px` : '';
+  frame.style.background = street ? '#4a2168' : ''; // the title art's sky, continued upwards
   Object.assign(world.view, { scale: k, h: tall });
   if (!portrait) { world.view.camX = 0; canvas.style.left = '0px'; return; }
   const seen = 390 / k;
-  const focus = world.floor && world.hero ? (screen === 'kitchen' || screen === 'reveal' ? 320 : world.hero.x) : 320;
+  const focus = world.floor && world.hero ? (screen === 'kitchen' || screen === 'reveal' ? 320 : world.hero.x) : street ? 365 : 320;
   const cam = Math.max(0, Math.min(640 - seen, focus - seen / 2));
   world.view.camX = cam;
   canvas.style.left = `${-cam * k}px`;
