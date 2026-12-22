@@ -36,11 +36,14 @@ function applyPrefs() {
 }
 
 // ---------- layout ----------
-let portrait = false, fit = 1;
+let portrait = false, fit = 1, stageH = 540;
+const TALL = ['chat', 'dare', 'result']; // these phone screens need the full 844px
 function layout() {
   const w = innerWidth, h = innerHeight;
   portrait = h > w * 1.05;
-  const W = portrait ? 390 : 960, H = portrait ? 844 : 540;
+  // upright phones get a stage with the screen's own shape, so there are no bars
+  const W = portrait ? 390 : 960, H = portrait ? Math.max(TALL.includes(screen) ? 844 : 640, Math.round(390 * h / w)) : 540;
+  stageH = H;
   fit = Math.min(w / W, h / H);
   document.body.classList.toggle('portrait', portrait);
   stage.style.width = `${W}px`; stage.style.height = `${H}px`;
@@ -50,12 +53,18 @@ function layout() {
 addEventListener('resize', layout);
 
 function camera() {
-  if (!portrait) { world.view.scale = 1.5; world.view.camX = 0; canvas.style.left = '0px'; return; }
-  world.view.scale = 1.5;
+  // upright: fill the height, and keep the walkable floor (down to y 346) above the touch controls
+  const k = portrait ? Math.max(1.5, (stageH - 210) / 346) : 1.5;
+  const tall = portrait ? Math.ceil(stageH / k) : 360;
+  if (canvas.height !== tall) canvas.height = tall;
+  canvas.style.width = `${640 * k}px`; canvas.style.height = `${tall * k}px`;
+  Object.assign(world.view, { scale: k, h: tall });
+  if (!portrait) { world.view.camX = 0; canvas.style.left = '0px'; return; }
+  const seen = 390 / k;
   const focus = world.floor && world.hero ? (screen === 'kitchen' || screen === 'reveal' ? 320 : world.hero.x) : 320;
-  const cam = Math.max(0, Math.min(640 - 390 / 1.5, focus - 130));
+  const cam = Math.max(0, Math.min(640 - seen, focus - seen / 2));
   world.view.camX = cam;
-  canvas.style.left = `${-cam * 1.5}px`;
+  canvas.style.left = `${-cam * k}px`;
 }
 
 // ---------- showing screens ----------
@@ -63,6 +72,7 @@ function show(name, html) {
   screen = name;
   layer.innerHTML = html;
   stage.dataset.screen = name;
+  layout();
   const first = layer.querySelector('.btn.go, input, textarea');
   if (first && !portrait && matchMedia('(pointer: fine)').matches) first.focus({ preventScroll: true });
 }

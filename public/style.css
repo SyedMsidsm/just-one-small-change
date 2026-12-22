@@ -1,4 +1,5 @@
 :root {
+  color-scheme: only light;
   --ink: #2b1533; --plum: #4a2454; --yellow: #ffd23f; --teal: #3ddcc8; --red: #d1243f;
   --pix: 'Jersey 25', 'Courier New', monospace; --big: 'Jersey 10', 'Jersey 25', monospace; --txt: Nunito, 'Segoe UI', sans-serif;
   --edge: 0 -4px 0 0 var(--ink), 0 4px 0 0 var(--ink), -4px 0 0 0 var(--ink), 4px 0 0 0 var(--ink);
@@ -10,10 +11,10 @@ body { -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color
 #stage { position: fixed; left: 50%; top: 50%; transform-origin: 50% 50%; overflow: hidden; background: var(--ink); color: #fff; font-family: var(--pix); font-size: 22px; line-height: 1.2; }
 #frame { position: absolute; left: 0; top: 0; width: 100%; height: 540px; overflow: hidden; }
 #world { position: absolute; left: 0; top: 0; width: 960px; height: 540px; image-rendering: pixelated; }
-.portrait #frame { top: 70px; }
+.portrait #frame { height: 100%; }
 #tags, #ui { position: absolute; inset: 0; }
 #tags { pointer-events: none; top: 0; }
-.portrait #tags { top: 70px; bottom: auto; height: 540px; overflow: hidden; }
+.portrait #tags { overflow: hidden; }
 
 .tag { position: absolute; left: 0; top: 0; background: #fff; color: var(--ink); font-size: 19px; padding: 4px 9px; white-space: nowrap; box-shadow: var(--edge3); }
 .tag.urgent { background: #ff5d5d; }
@@ -232,15 +233,14 @@ input[type=text], textarea { border: 0; font-family: var(--pix); font-size: 27px
 .portrait .words span { font-size: 18px; padding: 5px 7px; }
 .portrait #banner { top: 126px; }
 .portrait .banner { font-size: 19px; } .portrait .banner.big { font-size: 40px; }
-.portrait .papers { left: 12px; bottom: 244px; font-size: 18px; }
-.portrait .verbs { right: 22px; bottom: 26px; flex-direction: column; gap: 16px; }
-.portrait .verbs .btn { width: 156px; height: 84px; font-size: 32px; min-width: 0; }
+.portrait .papers { left: 12px; bottom: 196px; font-size: 18px; }
+.portrait .verbs { right: 18px; bottom: 26px; flex-direction: column; gap: 16px; }
+.portrait .verbs .btn { opacity: .92; width: 140px; height: 72px; font-size: 32px; min-width: 0; }
 .portrait .verbs kbd { display: none; }
 .portrait .verbs .btn.off { font-size: 24px; }
-.portrait .pad { display: flex; position: absolute; left: 24px; bottom: 42px; width: 150px; height: 150px; background: #35183d; box-shadow: var(--edge); align-items: center; justify-content: center; touch-action: none; }
+.portrait .pad { display: flex; position: absolute; left: 18px; bottom: 28px; width: 140px; height: 140px; background: #35183d99; box-shadow: var(--edge); align-items: center; justify-content: center; touch-action: none; }
 .portrait .pad i { width: 66px; height: 66px; background: #fff; box-shadow: var(--edge), inset 0 -8px 0 #d9d2e6; pointer-events: none; }
-.portrait .hud::before { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 232px; background: var(--plum); }
-.portrait .hint { bottom: 300px; font-size: 20px; white-space: normal; width: 330px; text-align: center; }
+.portrait .hint { bottom: 250px; font-size: 20px; white-space: normal; width: 330px; text-align: center; }
 .portrait .shade { background: #2b1533d9; }
 .portrait .btn { font-size: 22px; }
 .portrait kbd { display: none; }

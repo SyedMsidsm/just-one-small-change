@@ -40,6 +40,8 @@ export function drawAnim(ctx, key, ms, x, y, o = {}) {
 }
 
 const INK = '#2b1533';
+// a clean patch of each floor [x, y, w, h], repeated below the room on tall phone screens
+const FLOOR_PATCH = { cafe: [230, 320, 190, 40], office: [200, 320, 160, 40], wedding: [160, 320, 160, 40], kitchen: [64, 296, 128, 64] };
 const dist = (a, b) => Math.hypot(a.x - b.x, (a.y - b.y) * 1.5);
 const clampX = (x) => Math.max(CFG.walk.x0, Math.min(CFG.walk.x1, x));
 const clampY = (y) => Math.max(CFG.walk.y0, Math.min(CFG.walk.y1, y));
@@ -473,7 +475,7 @@ export class World {
     const c = this.ctx;
     c.imageSmoothingEnabled = false;
     c.setTransform(1, 0, 0, 1, 0, 0);
-    c.fillStyle = INK; c.fillRect(0, 0, 640, 360);
+    c.fillStyle = INK; c.fillRect(0, 0, 640, this.view.h || 360);
     if (this.decor) return this.drawDecor();
     if (!this.floor) return;
     const h = this.hero, t = this.time * 1000;
@@ -484,7 +486,7 @@ export class World {
       c.translate(Math.round(Math.sin(this.time * 90) * k), Math.round(Math.cos(this.time * 71) * k * 0.7));
     }
     const id = this.floor.id;
-    c.drawImage(IMG[`room_${id}`], 0, 0);
+    this.drawRoom(id);
     if (this.o.index >= 0 && id !== 'kitchen') drawAnim(c, 'lift-doors', this.liftT, this.floor.lift[0], 115, { frame: this.liftOpen ? Math.min(5, frameAt('lift-doors', Math.min(this.liftT, 800))) : 0 });
 
     if (this.askT > 0) {
@@ -509,18 +511,27 @@ export class World {
       } else drawAnim(c, f.key, f.t, f.x, f.y);
     }
 
-    if (this.twist === 'gold') { c.globalCompositeOperation = 'overlay'; c.fillStyle = 'rgba(255,196,30,.55)'; c.fillRect(-40, -40, 720, 440); c.globalCompositeOperation = 'source-over'; }
+    if (this.twist === 'gold') { c.globalCompositeOperation = 'overlay'; c.fillStyle = 'rgba(255,196,30,.55)'; c.fillRect(-40, -40, 720, (this.view.h || 360) + 80); c.globalCompositeOperation = 'source-over'; }
     if (this.twist === 'lights_off') {
       const g = c.createRadialGradient(h.x, h.y - 30, 90, h.x, h.y - 30, 130);
       g.addColorStop(0, 'rgba(26,11,34,0)'); g.addColorStop(1, 'rgba(26,11,34,.9)');
-      c.fillStyle = g; c.fillRect(-60, -60, 760, 480);
+      c.fillStyle = g; c.fillRect(-60, -60, 760, (this.view.h || 360) + 120);
     }
-    if (this.flash > 0) { c.fillStyle = 'rgba(255,255,255,.45)'; c.fillRect(-20, -20, 680, 400); }
+    if (this.flash > 0) { c.fillStyle = 'rgba(255,255,255,.45)'; c.fillRect(-20, -20, 680, (this.view.h || 360) + 40); }
     void t;
 
     // bubbles follow their owners
     for (const r of this.reqs) if (r.el.isConnected) this.place(r.el, r.x, r.y - (r.type === 'urgent' || r.type === 'loveit' ? 82 : 62) * (this.twist === 'big' ? 1.45 : 1) - (this.twist === 'hats' ? 16 : 0));
     if (this.say) this.place(this.say.el, this.floor.at[0], this.floor.at[1] - 80);
+  }
+
+  drawRoom(room) {
+    const c = this.ctx, img = IMG[`room_${room}`], tall = this.view.h || 360;
+    c.drawImage(img, 0, 0);
+    if (tall <= 360) return;
+    if (!FLOOR_PATCH[room]) return c.drawImage(img, 0, 359, 640, 1, 0, 360, 640, tall - 360);
+    const [x, y, w, h] = FLOOR_PATCH[room];
+    for (let dy = 360; dy < tall; dy += h) for (let dx = (x % w) - w; dx < 640; dx += w) c.drawImage(img, x, y, w, h, dx, dy, w, h);
   }
 
   drawHero() {
@@ -570,7 +581,7 @@ export class World {
 
   drawDecor() {
     const c = this.ctx, t = this.time * 1000;
-    c.drawImage(IMG[`room_${this.decor.room}`], 0, 0);
+    this.drawRoom(this.decor.room);
     for (const a of this.decor.actors) {
       let x = a.x;
       if (a.from != null) x = a.from + (a.x - a.from) * (1 - (1 - Math.min(1, this.time / 1.3)) ** 2);
