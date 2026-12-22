@@ -2,7 +2,7 @@
 
 A browser game about explaining things badly. A client once described a simple cash collector so unclearly that it cost a whole day. Here, you live that day: ask what they really mean, say No in time, and reach Grandma's kitchen with the real request.
 
-**Play it: https://just-one-small-change-iota.vercel.app**
+**Play it: https://ibuiltagame.cv**
 
 Built in one day for LARPATHON 2026. Keyboard or touch. No account, no database.
 
