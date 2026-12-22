@@ -38,8 +38,10 @@ function applyPrefs() {
 // ---------- layout ----------
 let portrait = false, fit = 1, stageH = 540;
 const TALL = ['chat', 'dare', 'result']; // these phone screens need the full 844px
+const touch = matchMedia('(pointer: coarse)');
 function layout() {
   const w = innerWidth, h = innerHeight;
+  document.body.classList.toggle('touch', touch.matches);
   portrait = h > w * 1.05;
   // upright phones get a stage with the screen's own shape, so there are no bars
   const W = portrait ? 390 : 960, H = portrait ? Math.max(TALL.includes(screen) ? 844 : 640, Math.round(390 * h / w)) : 540;
@@ -119,7 +121,8 @@ function toTitle() {
 // ---------- starting a run ----------
 function newRun(mode, job) {
   clearTimers();
-  run = { mode, job, story: null, index: 0, lost: 0, upgrades: [], behaviour: { asked: 0, no: 0, yes: 0 }, data: [], wrong: [], floorState: null, papers: 0 };
+  paused = false; releaseInput(); // a restart can come from the pause menu
+  run = { mode, job, hash: location.hash, story: null, index: 0, lost: 0, upgrades: [], behaviour: { asked: 0, no: 0, yes: 0 }, data: [], wrong: [], floorState: null, papers: 0 };
   return run;
 }
 
@@ -246,9 +249,10 @@ function answer(a) {
     run.wrong.push(a);
     run.lost += CFG.wrongMinutes;
     audio.sfx('wrong');
-    world.decor.actors[1].key = 'grandma-tut';
+    const granny = world.decor.actors[1]; // held, so a late timer can't miss after the scene changes
+    granny.key = 'grandma-tut';
     world.time = 0;
-    later(() => { if (world.decor) world.decor.actors[1].key = 'grandma-chai'; }, 900);
+    later(() => { granny.key = 'grandma-chai'; }, 900);
     const who = a.replace(/^an? /i, '').split(' ').slice(0, 2).join(' ').toLowerCase();
     return drawKitchen(`${who.charAt(0).toUpperCase()}${who.slice(1)}? No, child. Not me.`);
   }
@@ -345,13 +349,14 @@ async function ruin() {
     box.classList.remove('shake'); void box.offsetWidth; box.classList.add('shake');
     return;
   }
-  if (dareState.busy || dareState.uses >= 3) return;
-  Object.assign(dareState, { text, out: null, busy: true });
-  dareState.uses++;
+  if (dareState.busy) return;
+  const mine = dareState, useAi = mine.uses < 3; // three AI tries per form, then ready-made ones
+  Object.assign(mine, { text, out: null, busy: true, uses: mine.uses + 1 });
   drawDare();
-  const out = (await aiFriend(text)) || spareRuin(text);
-  dareState.busy = false;
-  dareState.out = out;
+  const out = (useAi && await aiFriend(text)) || spareRuin(text);
+  if (dareState !== mine) return; // the words were edited, or the form was reopened
+  mine.busy = false;
+  mine.out = out;
   if (screen === 'dare') drawDare();
 }
 
@@ -360,13 +365,15 @@ const link = () => { const o = dareState.out; return `${location.origin}${locati
 async function copy(text, button) {
   try {
     await navigator.clipboard.writeText(text);
-    const span = button.querySelector('span'), old = span.textContent;
+    const span = button.querySelector('span');
+    span.dataset.label ||= span.textContent;
+    clearTimeout(span.reset);
     span.textContent = 'Copied!';
-    later(() => { span.textContent = old; }, 2000);
+    span.reset = later(() => { span.textContent = span.dataset.label; }, 2000);
   } catch {
-    const host = $('#linkbox') || layer.querySelector('.screen');
-    host.insertAdjacentHTML('beforeend', `<textarea class="copybox" readonly>${esc(text)}</textarea>`);
-    host.querySelector('.copybox').select();
+    layer.querySelector('.copy-panel')?.remove();
+    layer.querySelector('.screen').insertAdjacentHTML('beforeend', ui.copyPanel(text));
+    layer.querySelector('.copybox').select();
   }
 }
 
@@ -377,8 +384,9 @@ function pause() {
   back = { screen, html: layer.innerHTML };
   releaseInput();
   audio.hum(false);
-  show('pause', ui.pause(run.mode === 'overtime'));
+  drawPause();
 }
+const drawPause = () => show('pause', ui.pause(run.mode === 'overtime', run.index < 3));
 
 function resume() {
   if (back.screen === 'kitchen') { paused = false; drawKitchen('Take your time, child.'); return; }
@@ -407,7 +415,7 @@ function openMenu(name) {
 }
 function menuBack() {
   if (screen === 'dare') return run?.story ? result() : toTitle();
-  if (menuFrom === 'pause') return show('pause', ui.pause(run.mode === 'overtime'));
+  if (menuFrom === 'pause') return drawPause();
   if (menuFrom === 'friend') return showFriend();
   toTitle();
 }
@@ -430,15 +438,18 @@ function toggleMute() {
 const actions = {
   title: toTitle,
   setup: () => { clearTimers(); world.scene('title'); show('setup', ui.setup(run?.mode === 'story' ? run.job : 'a website for a bakery')); },
-  chip: (v) => { $('#job').value = v; },
-  surprise: () => { $('#job').value = rand(SURPRISE_JOBS.filter((j) => j !== $('#job').value)); },
+  chip: (v) => { $('#job').value = v; $('#job-err').textContent = ''; },
+  surprise: () => { $('#job').value = rand(SURPRISE_JOBS.filter((j) => j !== $('#job').value)); $('#job-err').textContent = ''; },
   startjob: () => {
-    const job = clip($('#job').value, 80);
+    const box = $('#job'), job = clip(box.value, 80);
     if (job) return startStory(job);
-    const box = $('#job');
-    box.placeholder = 'Type something, or roll the dice.';
+    box.value = '';
+    box.setAttribute('aria-invalid', 'true');
+    $('#job-err').textContent = 'Type something, or roll the dice.';
     box.classList.remove('shake'); void box.offsetWidth; box.classList.add('shake');
   },
+  reload: () => location.reload(),
+  closecopy: () => layer.querySelector('.copy-panel')?.remove(),
   go: () => { if (run.story) return startFloor(0); run.go = true; layer.querySelectorAll('.btn').forEach((b) => b.classList.add('off')); },
   card: takeCard,
   answer,
@@ -450,7 +461,7 @@ const actions = {
   resume,
   restart: () => { if (run.mode === 'overtime') return startOvertime(); if (run.index >= 3) { paused = false; return kitchen(); } retry(); },
   quit: () => show('quit', ui.quit(run.mode === 'overtime' ? 'Your time so far won’t be saved.' : run.index < 3 ? `You found ${world.got} of ${world.need} words. A run isn’t saved.` : 'You are one answer away. A run isn’t saved.')),
-  stay: () => show('pause', ui.pause(run.mode === 'overtime')),
+  stay: () => drawPause(),
   howto: () => openMenu('howto'),
   settings: () => openMenu('settings'),
   back: menuBack,
@@ -476,7 +487,18 @@ layer.addEventListener('click', (e) => {
   if (b.dataset.a !== 'no') audio.sfx('click');
   actions[b.dataset.a]?.(b.dataset.v, b);
 });
-layer.addEventListener('input', (e) => { if (e.target.id === 'ask') { dareState.text = e.target.value; $('#count').textContent = e.target.value.length; } });
+layer.addEventListener('input', (e) => {
+  if (e.target.id === 'job') { e.target.removeAttribute('aria-invalid'); $('#job-err').textContent = ''; }
+  if (e.target.id !== 'ask') return;
+  if (dareState.out || dareState.busy) {
+    // the preview and its link belong to the old words; a new object also drops an answer still on its way
+    dareState = { ...dareState, out: null, busy: false };
+    layer.querySelector('.hears')?.remove();
+    $('#go-row').innerHTML = ui.ruinButton(false);
+  }
+  dareState.text = e.target.value;
+  $('#count').textContent = e.target.value.length;
+});
 // HUD buttons never take focus, so Space stays "Ask"
 layer.addEventListener('mousedown', (e) => { if (screen === 'floor' && e.target.closest('button')) e.preventDefault(); });
 
@@ -487,7 +509,8 @@ addEventListener('keydown', (e) => {
   const typingNow = /^(INPUT|TEXTAREA)$/.test(e.target.tagName) && e.target.type !== 'range' && e.target.type !== 'checkbox';
   if (screen === 'floor') {
     if (DIRS[e.code]) { held.add(e.code); e.preventDefault(); return; }
-    if (e.code === 'Space') { askKey = true; e.preventDefault(); return; }
+    // a button reached with Tab keeps Space for itself; on the Ask button, Space still means Ask
+    if (e.code === 'Space' && (e.target.tagName !== 'BUTTON' || e.target.classList.contains('b-ask'))) { askKey = true; e.preventDefault(); return; }
     if (e.code === 'KeyN') { if (!e.repeat && !paused) world.sayNo(); return; }
     if (e.code === 'KeyP' || e.code === 'Escape') { e.preventDefault(); pause(); return; }
   }
@@ -539,7 +562,8 @@ function hudTick() {
   const el = layer.querySelector('#upg');
   if (el && el._k !== want) {
     el._k = want;
-    el.innerHTML = want === 'ask' ? ui.hint(portrait ? 'Hold <b>Ask</b> to find out what it means' : 'Hold <kbd>Space</kbd> to ask what it means') : want === 'no' ? ui.hint(portrait ? 'Too close? Tap <b>No</b>' : 'Too close? Press <kbd>N</kbd> to say no') : '';
+    const tap = portrait || touch.matches;
+    el.innerHTML = want === 'ask' ? ui.hint(tap ? 'Hold <b>Ask</b> to find out what it means' : 'Hold <kbd>Space</kbd> to ask what it means') : want === 'no' ? ui.hint(tap ? 'Too close? Tap <b>No</b>' : 'Too close? Press <kbd>N</kbd> to say no') : '';
   }
 }
 
@@ -580,10 +604,14 @@ async function boot() {
   layout();
   applyPrefs();
   show('loading', ui.loading(0));
+  let failed = false;
+  // a blocked or slow font falls back instead of holding the game
+  const font = (f) => Promise.race([document.fonts.load(f), new Promise((done) => setTimeout(done, 3000))]).catch(() => {});
   try {
-    await Promise.all([loadArt((p) => show('loading', ui.loading(p))), document.fonts.load('24px "Jersey 25"'), document.fonts.load('48px "Jersey 10"')]);
+    await Promise.all([loadArt((p) => { if (!failed) show('loading', ui.loading(p)); }), font('24px "Jersey 25"'), font('48px "Jersey 10"')]);
   } catch {
-    show('loading', '<div class="screen center plum"><h1 class="h">Couldn’t open the café. Reload to try again.</h1></div>');
+    failed = true; // other pictures keep arriving and must not paint over this
+    show('loading', ui.failed());
     return;
   }
   requestAnimationFrame((t) => { last = t; requestAnimationFrame(loop); });
@@ -597,7 +625,17 @@ function route() {
   world.scene('title');
   if (friendData) showFriend(); else show('broken', ui.broken());
 }
-addEventListener('hashchange', route);
+// a run isn't saved, so ask before the browser throws one away
+const running = () => run && run.index < 4 && !['chat', 'overtimeover'].includes(screen);
+addEventListener('beforeunload', (e) => { if (running()) { e.preventDefault(); e.returnValue = ''; } });
+addEventListener('hashchange', () => {
+  if (running() && location.hash !== run.hash) {
+    releaseInput();
+    if (!confirm('Leave this run? It isn’t saved.')) return history.pushState(null, '', location.pathname + run.hash);
+    clearTimers(); run = null; paused = false;
+  }
+  route();
+});
 
 // for playtests: state in the console, and stepping the game without waiting for frames
 window.__game = { world, tick, get run() { return run; }, get screen() { return screen; } };

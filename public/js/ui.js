@@ -17,6 +17,9 @@ const SIZE = { client: [216, 320], boss: [216, 308], mil: [220, 324], grandma: [
 const pic = (n, k) => `<img class="pic" alt="" src="/assets/${n}.png" width="${Math.round((SIZE[n][0] / 8) * k)}" height="${Math.round((SIZE[n][1] / 8) * k)}">`;
 
 export const loading = (p = 0) => `<div class="screen center plum"><div class="bar"><i style="width:${Math.round(p * 100)}%"></i></div><h1 class="h">Opening the café</h1></div>`;
+export const failed = () => `<div class="screen center plum"><h1 class="h">Couldn’t open the café.</h1>${btn('Try again', { a: 'reload', k: 'go', ic: 'again', key: 'Enter', hint: 'Enter' })}</div>`;
+export const ruinButton = (busy) => btn(busy ? 'Ruining it…' : 'Make it confusing', { a: 'ruin', k: 'go', ic: 'dice', key: 'Enter', hint: 'Enter' });
+export const copyPanel = (text) => `<div class="panel copy-panel"><b>Select all and copy</b><textarea class="copybox" readonly>${esc(text)}</textarea>${btn('Done', { a: 'closecopy', k: 'go', ic: 'check' })}</div>`;
 
 export const title = (muted) => `<div class="screen title">
   <div class="title-main">
@@ -30,7 +33,8 @@ export const title = (muted) => `<div class="screen title">
 
 export const setup = (job) => `<div class="screen center shade"><div class="panel setup">
   <h1 class="h">What are you making today?</h1>
-  <label>Type any job<input id="job" type="text" maxlength="80" value="${esc(job)}" autocomplete="off"></label>
+  <label>Type any job<input id="job" type="text" maxlength="80" value="${esc(job)}" autocomplete="off" aria-describedby="job-err"></label>
+  <div id="job-err" class="err" role="alert"></div>
   <div class="row wrap">${['a logo', 'a wedding video', 'an app for dogs'].map((t) => btn(t, { a: 'chip', v: t, cls: 'small' })).join('')}${btn('Surprise me', { a: 'surprise', ic: 'dice', k: 'ask', cls: 'small' })}</div>
   <div class="row between">${btn('Back', { a: 'title', ic: 'back', key: 'Escape', hint: 'Esc' })}${btn('Start the job', { a: 'startjob', k: 'go', ic: 'play', key: 'Enter', hint: 'Enter' })}</div>
   <p class="note">The AI writes today’s story from this, so don’t type anything private.</p>
@@ -124,10 +128,10 @@ export const dare = ({ text, out, busy, left }) => `<div class="screen dare wine
     <label>What do you want your friend to do?<textarea id="ask" maxlength="80">${esc(text)}</textarea></label>
     <p class="note"><span id="count">${text.length}</span> of 80 letters. Anyone with the link can find out what you typed.</p>
     <div id="dare-err" class="err"></div>
-    <div class="row">${out ? '' : btn(busy ? 'Ruining it…' : 'Make it confusing', { a: 'ruin', k: 'go', ic: 'dice', key: 'Enter', hint: 'Enter' })}</div>
+    <div class="row" id="go-row">${out ? '' : ruinButton(busy)}</div>
     <div>${btn('Back', { a: 'back', ic: 'back', key: 'Escape', hint: 'Esc' })}</div>
   </div>
-  ${out || busy ? `<div class="panel hears"><h1 class="h">Your friend will hear</h1>${out ? `${step('mil', 'Mother-in-law', out.mil)}${step('boss', 'Boss', out.boss)}${step('client', 'Client', out.client)}<div class="row">${btn('Copy link', { a: 'copylink', k: 'ask', ic: 'link', key: 'KeyC', hint: 'C' })}${left ? btn('Again', { a: 'ruin', ic: 'again' }) : ''}</div><p class="note">You can press Again ${left} more time${left === 1 ? '' : 's'}.</p><div id="linkbox"></div>` : `<div class="row whisper">${pic('mil', 3)}${pic('boss', 3)}${pic('client', 3)}</div>${typing()}`}</div>` : ''}
+  ${out || busy ? `<div class="panel hears"><h1 class="h">Your friend will hear</h1>${out ? `${step('mil', 'Mother-in-law', out.mil)}${step('boss', 'Boss', out.boss)}${step('client', 'Client', out.client)}<div class="row">${btn('Copy link', { a: 'copylink', k: 'ask', ic: 'link', key: 'KeyC', hint: 'C' })}${left ? btn('Again', { a: 'ruin', ic: 'again' }) : ''}</div><p class="note">You can press Again ${left} more time${left === 1 ? '' : 's'}.</p>` : `<div class="row whisper">${pic('mil', 3)}${pic('boss', 3)}${pic('client', 3)}</div>${typing()}`}</div>` : ''}
 </div>`;
 
 export const friend = (quote) => `<div class="screen friend shade">
@@ -142,7 +146,7 @@ export const buried = (away) => `<div class="screen buried">
   <div class="row foot">${btn('Try again', { a: 'retry', k: 'go', ic: 'again', key: 'KeyR', hint: 'R', cls: 'big' })}${btn('Title', { a: 'title', ic: 'home', key: 'Escape', hint: 'Esc' })}</div>
 </div>`;
 
-export const pause = (endless) => `<div class="screen center shade"><div class="panel menu"><h1 class="h">Tea break</h1>${btn('Resume', { a: 'resume', k: 'go', ic: 'play', key: 'Escape', hint: 'Esc' })}${btn(endless ? 'Start overtime again' : 'Restart this floor', { a: 'restart', ic: 'again', key: 'KeyR', hint: 'R' })}${btn('How to play', { a: 'howto', ic: 'ask' })}${btn('Settings', { a: 'settings', ic: 'gear' })}${btn('Quit to title', { a: 'quit', ic: 'home' })}</div></div>`;
+export const pause = (endless, onFloor) => `<div class="screen center shade"><div class="panel menu"><h1 class="h">Tea break</h1>${btn('Resume', { a: 'resume', k: 'go', ic: 'play', key: 'Escape', hint: 'Esc' })}${btn(endless ? 'Start overtime again' : onFloor ? 'Restart floor, +2 h' : 'Restart this floor', { a: 'restart', ic: 'again', key: 'KeyR', hint: 'R' })}${btn('How to play', { a: 'howto', ic: 'ask' })}${btn('Settings', { a: 'settings', ic: 'gear' })}${btn('Quit to title', { a: 'quit', ic: 'home' })}${onFloor && !endless ? '<p class="note">A restart adds 2 hours and clears this floor’s papers.</p>' : ''}</div></div>`;
 
 export const quit = (text) => `<div class="screen center shade"><div class="panel narrow"><h1 class="h">Leave this run?</h1><p>${text}</p><div class="row">${btn('Stay', { a: 'stay', k: 'go', ic: 'play', key: 'Escape', hint: 'Esc' })}${btn('Leave', { a: 'title', k: 'no', ic: 'home' })}</div></div></div>`;
 

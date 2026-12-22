@@ -243,8 +243,8 @@ input[type=text], textarea { border: 0; font-family: var(--pix); font-size: 27px
 .portrait .verbs .btn { opacity: .92; width: 140px; height: 72px; font-size: 32px; min-width: 0; }
 .portrait .verbs kbd { display: none; }
 .portrait .verbs .btn.off { font-size: 24px; }
-.portrait .pad { display: flex; position: absolute; left: 18px; bottom: 28px; width: 140px; height: 140px; background: #35183d99; box-shadow: var(--edge); align-items: center; justify-content: center; touch-action: none; }
-.portrait .pad i { width: 66px; height: 66px; background: #fff; box-shadow: var(--edge), inset 0 -8px 0 #d9d2e6; pointer-events: none; }
+.portrait .pad, .touch .pad { display: flex; position: absolute; left: 18px; bottom: 28px; width: 140px; height: 140px; background: #35183d99; box-shadow: var(--edge); align-items: center; justify-content: center; touch-action: none; }
+.portrait .pad i, .touch .pad i { width: 66px; height: 66px; background: #fff; box-shadow: var(--edge), inset 0 -8px 0 #d9d2e6; pointer-events: none; }
 .portrait .hint { top: 128px; bottom: auto; font-size: 20px; white-space: normal; width: 330px; text-align: center; }
 .portrait .shade { background: #2b1533d9; }
 .portrait .btn { font-size: 22px; }
@@ -313,3 +313,18 @@ body.calm .logo span, body.calm .banner, body.calm .cv, body.calm .confetti { an
 /* the kitchen sits higher so the answers do not cover the table */
 body:not(.portrait) #stage[data-screen=kitchen] #world, body:not(.portrait) #stage[data-screen=pause] #world { top: 0; }
 body:not(.portrait) #stage[data-screen=kitchen] #world { top: -42px; }
+/* touch screens held sideways keep the walking pad and drop the key hints */
+.touch:not(.portrait) .pad { left: 16px; bottom: 16px; }
+.touch:not(.portrait) .papers { left: 176px; }
+.touch .hud .verbs kbd, .touch .keys { display: none; }
+/* whatever someone types has to wrap inside its box */
+.msg, .answer, .answer span, .quote, .truth, .truth .h, .cv-row, .cv-row b, .step div, .step p, .grandma-says, .words span { min-width: 0; overflow-wrap: anywhere; }
+.setup .err { color: #8f1329; }
+.setup .err:empty { display: none; }
+.copy-panel { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 5; width: 340px; padding: 18px; display: flex; flex-direction: column; gap: 10px; color: var(--ink); }
+.copy-panel .copybox { height: 150px; margin: 0; }
+/* phone result: the buttons follow the CV, however long the words on it are */
+.portrait .result { display: flex; flex-direction: column; }
+.portrait .cv, .portrait .cv-side { position: relative; flex: none; }
+.portrait .cv { margin-bottom: 18px; }
+.portrait .cv-side { top: 0; left: 0; right: 0; margin: 4px 16px 16px; }
